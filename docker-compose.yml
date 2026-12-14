@@ -2,22 +2,36 @@ version: '3.8'
 
 services:
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: posterbot-backend
     ports:
-      - "5000:5000"
-    volumes:
-      - ./backend:/app  # <-- Si tu app.py está en src, esto mapea backend dentro de /app
+      - "5001:5001"
     environment:
-      - FLASK_ENV=development
+      - PORT=5001
       - PYTHONPATH=/app/src
-    command: python /app/src/app.py
+      - DATABASE_URL=sqlite:////app/PosterBot.db
+      - CORS_ORIGINS=http://localhost:3010,http://127.0.0.1:3010
+      - ENABLE_BACKGROUND=true
+    volumes:
+      - posterbot_data:/app
+    restart: unless-stopped
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: posterbot-frontend
     ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+      - "3010:3010"
     environment:
-      - VITE_API_URL=http://localhost:5000
+      - PORT=3010
+      - NEXT_PUBLIC_API_URL=http://localhost:5001
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  posterbot_data:
+    name: posterbot_data

@@ -1,117 +1,54 @@
 <p align="center">
-  <img src="docs/glidepost-banner.png" alt="GlidePost Banner" width="100%" />
+  <img src="docs/glidepost-banner.png" alt="PosterBot Banner" width="100%" />
 </p>
 
-# 🤖 GlidePost / TelegramBotAutoAnuncios v0.1.4
+# 🤖 PosterBot v0.1.4
 
-Sistema web Full-Stack de automatización inteligente y programación de anuncios (auto-spam controlado) para **Telegram**. Diseñado con una separación estricta entre el **Backend 24/7 (Flask + Telethon + APScheduler)** y el **Frontend Moderno (Next.js + Tailwind CSS)**.
-
----
-
-## 🏛️ Arquitectura del Sistema
-
-```text
-┌─────────────────────────────┐           HTTPS / JSON           ┌────────────────────────────────┐
-│  FRONTEND (Next.js App)     │  ──────────────────────────────  │  BACKEND API (Flask + Gunicorn) │
-│  - Vercel / Local (3010)    │   Auth Bearer / Proxy / CORS     │  - Render / Local (5001)       │
-│  - Tailwind CSS / Modales   │  ◄──────────────────────────────  │  - Telethon (Userbot & Bot API)│
-└─────────────────────────────┘                                  └───────────────┬────────────────┘
-                                                                                 │
-                                                        ┌────────────────────────┼────────────────────────┐
-                                                        ▼                        ▼                        ▼
-                                                PostgreSQL / SQLite      Scheduler Persistente     Telegram API
-                                                (Base de datos & Sesión) (APScheduler + SQLStore)  (Grupos, Canales, Chats)
-```
+Sistema web Full-Stack portátil de automatización inteligente y programación de anuncios (auto-spam controlado) para **Telegram**. Diseñado para uso personal con un despliegue unificado mediante contenedores Docker.
 
 ---
 
-## ✨ Características y Funcionalidades Principales
+## 🚀 Despliegue Portátil con un Solo Script (`run.sh`)
 
-1. **Panel de Control Visual y Intuitivo (Next.js):**
-   - Resumen en tiempo real de publicaciones activas, grupos registrados, envíos exitosos y fallidos.
-   - Estado de conexión y autorización de la cuenta de Telegram.
+Para ejecutar **PosterBot** en tu máquina Linux de forma totalmente autónoma sin instalaciones complejas:
 
-2. **Gestión de Grupos y Canales Inteligente:**
-   - Registro de destinos (`@usuario`, enlaces de invitación o IDs numéricos).
-   - Devuelve datos detallados del grupo, estado activo/inactivo, tipo y fecha de registro.
-   - Activación o desactivación rápida por grupo con un solo clic.
+### 1. Requisitos previos
+- Docker y Docker Compose instalados.
 
-3. **Programador de Auto-Spam con Horarios Exactos:**
-   - Define el intervalo exacto en horas (ej. cada 4h, 12h, 24h) o programa envíos recurrentes.
-   - Cálculo automático de la **próxima ejecución** en tiempo real.
-   - Opción de **"Enviar ahora"** en paralelo sin alterar la programación principal.
-   - Botón de cancelación instantánea que detiene la tarea programada en el servidor.
-
-4. **Vista Previa de Mensajes con Multimedia:**
-   - Editor de contenido en tiempo real con simulación de burbuja de Telegram.
-   - Adjunta imágenes (`.png`, `.jpg`, `.webp`) con validación de tamaño y formato.
-
-5. **Ajustes y Autenticación Segura de Telegram:**
-   - Configuración de credenciales (`API ID`, `API Hash`, `Teléfono`).
-   - Inicio de sesión interactivo con recepción de código de verificación y soporte para **Contraseña 2FA**.
-   - Verificación de estado y prueba de conexión en vivo.
-
-6. **Bot de Telegram y Notificaciones (Opcional):**
-   - Notificaciones automáticas al administrador por cada ciclo de publicación o error.
-   - Comandos integrados vía Bot API (`/estado`, `/tareas`, `/ayuda`) para control remoto desde el móvil.
-
-7. **Protección Anti-Ban:**
-   - Retardos aleatorios configurables entre envíos (ej. 3 a 8 segundos).
-   - Límite máximo de envíos por hora para evitar restricciones de Telegram.
-
----
-
-## 🛠️ Tecnologías Utilizadas
-
-- **Backend:** Python 3.13, Flask 3.0, SQLAlchemy 2.0, Telethon 1.37 (Userbot), APScheduler 3.10 (SQLAlchemyJobStore), Gunicorn, Requests.
-- **Frontend:** Next.js 14 (App Router), React 18, Tailwind CSS 3, Lucide React (Iconos).
-- **Base de Datos:** PostgreSQL (Producción en Render) / SQLite (Desarrollo local).
-- **Contenedor y Despliegue:** Docker, Docker Compose, Render (Backend Web Service / Worker), Vercel (Frontend).
-
----
-
-## 🚀 Guía de Inicio Rápido (Desarrollo Local)
-
-### 1. Clonar y configurar entorno
+### 2. Iniciar PosterBot
 ```bash
-git clone https://github.com/EarmLog/TelegramBotAutoAnuncios.git
-cd TelegramBotAutoAnuncios
+./run.sh up
 ```
+Esto levantará automáticamente el backend y el frontend. Accede a:
+- **Panel Visual:** [http://localhost:3010](http://localhost:3010)
+- **API Backend:** [http://localhost:5001/api/health](http://localhost:5001/api/health)
 
-### 2. Levantar el Backend (Flask)
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-export PYTHONPATH=src
-export PORT=5001
-python src/app.py
-```
-*(El backend correrá en `http://localhost:5001`)*
-
-### 3. Levantar el Frontend (Next.js)
-En otra terminal:
-```bash
-cd frontend
-npm install
-npm run dev -- -p 3010
-```
-*(El frontend correrá en `http://localhost:3010`)*
+### 3. Otros comandos útiles
+- Ver logs en tiempo real: `./run.sh logs`
+- Reiniciar el sistema: `./run.sh restart`
+- Detener PosterBot: `./run.sh down`
 
 ---
 
-## 📦 Historial de Versiones y Commits (Convención Git)
+## ✨ Características Principales
 
-El proyecto sigue estrictamente la nomenclatura estándar de commits con versionado:
+1. **Panel Visual (Next.js):** Gestión de publicaciones, grupos, historial y ajustes de Telegram.
+2. **Scheduler Persistente (Flask + APScheduler + SQLite):** Las tareas programadas sobreviven a reinicios y apagados.
+3. **Autenticación Segura de Telegram (Userbot Telethon):** Inicio de sesión con código y soporte 2FA, persistido mediante `StringSession`.
+4. **Bot de Control y Notificaciones:** Recibe alertas en tu chat personal de Telegram y controla el estado mediante comandos (`/estado`, `/tareas`).
+5. **Protección Anti-Ban:** Retardos aleatorios configurables y límite de envíos por hora.
 
-- `feat v0.1.4`: implementación completa del panel visual en Next.js, scheduler persistente en SQL, bot de control y gestión avanzada de grupos y publicaciones con auto-spam programado.
-- `feat v0.1.3`: migración del backend a Flask modular con SQLAlchemy y soporte para `StringSession` de Telethon.
-- `fix v0.1.2`: corrección de la cancelación de tareas en el scheduler y sanitización de subidas de imágenes.
-- `feat v0.1.1`: estructura inicial modular con arquitectura backend/frontend separada.
-- `init v0.1.0`: commit inicial del bot de automatización.
+---
+
+## 📦 Historial de Versiones (Commits)
+
+- `feat v0.1.4`: empaquetado portátil con Docker Compose y script de control `run.sh`, cambio de marca a **PosterBot**, scheduler persistente en SQL y frontend Next.js App Router.
+- `feat v0.1.3`: migración a backend Flask modular con SQLAlchemy y soporte Telethon `StringSession`.
+- `fix v0.1.2`: corrección de cancelación de tareas y sanitización de subidas.
+- `feat v0.1.1`: arquitectura inicial modular.
+- `init v0.1.0`: versión inicial del bot.
 
 ---
 
 ## 🛡️ Licencia
-Distribuido bajo la licencia MIT. Consulta `LICENSE` para más información.
+Distribuido bajo la licencia MIT.
