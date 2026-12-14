@@ -8,7 +8,7 @@ ACTION=${1:-up}
 case "$ACTION" in
   up)
     echo "🚀 Iniciando PosterBot..."
-    docker-compose up -d --build
+    docker compose up -d --build
     echo "--------------------------------------------------------"
     echo "✅ PosterBot está en ejecución:"
     echo "   💻 Panel Visual (Frontend): http://localhost:3010"
@@ -17,16 +17,16 @@ case "$ACTION" in
     ;;
   down)
     echo "🛑 Deteniendo PosterBot..."
-    docker-compose down
+    docker compose down
     echo "✅ PosterBot detenido correctamente."
     ;;
   logs)
-    docker-compose logs -f --tail=100
+    docker compose logs -f --tail=100
     ;;
   restart)
     echo "🔄 Reiniciando PosterBot..."
-    docker-compose down
-    docker-compose up -d --build
+    docker compose down
+    docker compose up -d --build
     echo "✅ PosterBot reiniciado."
     ;;
   *)
