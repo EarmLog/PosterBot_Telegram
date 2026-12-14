@@ -1,14 +1,17 @@
-FROM python:3.11-slim
+FROM python:3.13-slim
 
-# Establecemos el directorio de trabajo
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app/src
+
 WORKDIR /app
 
-# Copiamos dependencias e instalamos
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Copiamos todo el código fuente
 COPY . .
 
-# CORRECCIÓN: Apuntamos al archivo en la ubicación real
-CMD ["python", "src/app.py"]
+EXPOSE 5000
+
+# Un solo worker para que el scheduler no se duplique. Hilos para concurrencia.
+CMD ["gunicorn", "--chdir", "src", "-w", "1", "--threads", "8", "-b", "0.0.0.0:5000", "--timeout", "120", "app:app"]

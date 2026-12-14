@@ -1,74 +1,58 @@
-import time
-import asyncio
-import random
+import logging
+from typing import Optional
+
+from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.background import BackgroundScheduler
-from services.db_service import get_settings, save_log
-from services.telegram_service import send_telegram
 
-# Inicializamos el scheduler
-scheduler = BackgroundScheduler()
-scheduler.start()
+from config import TIMEZONE
+from database import engine
 
-def run_job(content, target_list, image_path):
-    print("DEBUG: Entrando en run_job")
-    settings = get_settings()
-    print(f"DEBUG: Configuración obtenida: {settings}")
-    
-    # Validamos que las claves existan
-    required = ['tg_api_id', 'tg_api_hash', 'tg_phone']
-    if not all(k in settings for k in required):
-        print(f"DEBUG: ERROR - Faltan credenciales. Necesitamos: {required}")
-        return
+logger = logging.getLogger(__name__)
+_scheduler: Optional[BackgroundScheduler] = None
 
-    for target in target_list:
-        try:
-            # SEGURIDAD: Pausa aleatoria (3 a 8 segundos) para comportamiento humano
-            delay = random.uniform(3, 8)
-            print(f"DEBUG: Esperando {delay:.2f}s antes de enviar a {target}...")
-            time.sleep(delay)
-            
-            print(f"DEBUG: Intentando enviar a {target}")
-            
-            # Nota: Aseguramos que image_path sea None si está vacío
-            path = image_path if image_path and image_path != "None" else None
-            
-            # Ejecutamos el envío
-            asyncio.run(send_telegram(
-                settings['tg_api_id'], 
-                settings['tg_api_hash'], 
-                settings['tg_phone'], 
-                target, 
-                content, 
-                path
-            ))
-            
-            save_log(target, "Éxito")
-            print(f"DEBUG: Éxito en {target}")
-            
-        except Exception as e:
-            print(f"DEBUG: ERROR CRÍTICO AL ENVIAR a {target}: {e}")
-            save_log(target, f"Error: {str(e)}")
 
-def add_post_job(content, groups, image_path, frequency, send_now):
-    job_id = f"job_{int(time.time())}"
-    
-    if send_now:
-        print("DEBUG: Ejecución inmediata solicitada")
-        run_job(content, groups, image_path)
-    
-    # Programamos para el futuro
-    scheduler.add_job(
-        run_job, 
-        'interval', 
-        hours=float(frequency), 
-        args=[content, groups, image_path], 
-        id=job_id
+def obtener_scheduler() -> BackgroundScheduler:
+    """Scheduler persistente: las tareas sobreviven a reinicios de Render."""
+    global _scheduler
+    if _scheduler is None:
+        jobstores = {"default": SQLAlchemyJobStore(engine=engine)}
+        _scheduler = BackgroundScheduler(jobstores=jobstores, timezone=TIMEZONE)
+        _scheduler.start()
+        logger.info("Scheduler iniciado con persistencia SQL.")
+    return _scheduler
+
+
+def programar_intervalo(func, args: list, horas: float, job_id: str) -> str:
+    obtener_scheduler().add_job(
+        func,
+        "interval",
+        hours=float(horas),
+        args=args,
+        id=job_id,
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
     )
     return job_id
 
-def remove_job(job_id):
+
+def cancelar_tarea(job_id: str) -> bool:
     try:
-        scheduler.remove_job(job_id)
-        print(f"DEBUG: Job {job_id} cancelado correctamente.")
-    except Exception as e:
-        print(f"DEBUG: No se pudo cancelar el job {job_id}: {e}")
+        obtener_scheduler().remove_job(job_id)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def listar_tareas() -> list:
+    tareas = []
+    for job in obtener_scheduler().get_jobs():
+        tareas.append(
+            {
+                "job_id": job.id,
+                "proxima_ejecucion": job.next_run_time.isoformat()
+                if job.next_run_time
+                else None,
+            }
+        )
+    return tareas

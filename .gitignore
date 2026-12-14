@@ -1,0 +1,34 @@
+# Dependencias
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Entorno / secretos
+.env
+.env.local
+.env.*.local
+*.session
+*.session-journal
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Subidas locales
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Builds
+.next/
+out/
+dist/
+build/
+
+# Editor / SO
+.DS_Store
+.idea/
+.vscode/
+*.log
