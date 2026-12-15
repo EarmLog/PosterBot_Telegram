@@ -8,25 +8,23 @@ Sistema web Full-Stack portátil de automatización inteligente y programación 
 
 ---
 
-## 🚀 Despliegue Portátil con un Solo Script (`run.sh`)
+## 🚀 Despliegue Portátil con un Solo Script (`iniciar.sh`)
 
-Para ejecutar **PosterBot** en tu máquina Linux de forma totalmente autónoma sin instalaciones complejas:
+Para ejecutar **PosterBot** en tu máquina Linux con una sola ventana que gestiona todo:
 
 ### 1. Requisitos previos
 - Docker y Docker Compose instalados.
 
 ### 2. Iniciar PosterBot
 ```bash
-./run.sh up
+./iniciar.sh
 ```
-Esto levantará automáticamente el backend y el frontend. Accede a:
+Esto levantará el sistema y mantendrá la terminal abierta mostrando los registros en tiempo real. 
 - **Panel Visual:** [http://localhost:3010](http://localhost:3010)
 - **API Backend:** [http://localhost:5001/api/health](http://localhost:5001/api/health)
 
-### 3. Otros comandos útiles
-- Ver logs en tiempo real: `./run.sh logs`
-- Reiniciar el sistema: `./run.sh restart`
-- Detener PosterBot: `./run.sh down`
+### 3. Apagado automático
+Al cerrar la terminal o presionar `Ctrl+C`, el script apagará automáticamente los contenedores sin dejar procesos colgados.
 
 ---
 
@@ -42,7 +40,7 @@ Esto levantará automáticamente el backend y el frontend. Accede a:
 
 ## 📦 Historial de Versiones (Commits)
 
-- `feat v0.1.4`: empaquetado portátil con Docker Compose y script de control `run.sh`, cambio de marca a **PosterBot**, scheduler persistente en SQL y frontend Next.js App Router.
+- `feat v0.1.4`: empaquetado portátil con Docker Compose y script inteligente `iniciar.sh` (con apagado automático por trap), cambio de marca a **PosterBot**, scheduler persistente en SQL y frontend Next.js App Router.
 - `feat v0.1.3`: migración a backend Flask modular con SQLAlchemy y soporte Telethon `StringSession`.
 - `fix v0.1.2`: corrección de cancelación de tareas y sanitización de subidas.
 - `feat v0.1.1`: arquitectura inicial modular.
